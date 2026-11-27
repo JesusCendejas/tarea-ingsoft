@@ -10,6 +10,8 @@
 
 Los diagramas van como texto de Mermaid, igual que el código: se comparan entre versiones y se revisan en el mismo diff. Para verlos, pega cada bloque en [mermaid.live](https://mermaid.live).
 
+Los niveles 1 a 3 son vistas C4; su lectura y su justificación están consolidadas en **[doc/arquitectura-c4.md](../doc/arquitectura-c4.md)**. Los diagramas 4 a 8 son el diseño de comportamiento y de datos.
+
 | # | Diagrama | Tipo |
 |---|---|---|
 | 1 | [Contexto (C4, nivel 1)](#1--nivel-1--diagrama-de-contexto) | `flowchart` |
@@ -182,7 +184,7 @@ sequenceDiagram
 
 ## 6 · Modelo de dominio
 
-Clases, atributos, métodos, visibilidad y multiplicidad: el signo menos es privado y el más es público. ConfiguracionEscena existe por una razón de requisito — una escena guarda la configuración de cada dispositivo, no una copia del dispositivo — y adaptarA(ledCount) es el requisito de reutilización hecho método: la animación creada para 12 LEDs se manda a una tira de 60 y se adapta.
+Clases, atributos, métodos, visibilidad y multiplicidad: el signo menos es privado y el más es público. ConfiguracionEscena existe por una razón de requisito — una escena guarda la configuración de cada dispositivo, no una copia del dispositivo — y adaptarA(ledCount) es el requisito de reutilización hecho método: la animación creada para 12 LEDs se manda a una tira de 60 y se adapta. **ClienteMqtt y EstadoDispositivo no son entidades del negocio: son la pieza que el diagrama de secuencia obligó a agregar.** La primera versión del modelo tenía a quién controlar y qué guardar, pero ninguna clase podía recibir el mensaje que en la secuencia viaja al broker, ni representar lo que el dispositivo reporta. Sin ellas, la secuencia era un dibujo sin clases detrás.
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#fff8f4','primaryBorderColor':'#ff5d00'}}}%%
@@ -202,6 +204,7 @@ classDiagram
         -versionFirmware: string
         +enviarEfecto(efecto, brillo) void
         +enviarFrame(frame) void
+        +consultarEstado() EstadoDispositivo
         +detener() void
     }
     class Habitacion {
@@ -230,6 +233,18 @@ classDiagram
     class ColorFavorito {
         -hex: string
     }
+    class EstadoDispositivo {
+        -enLinea: bool
+        -efectoActivo: string
+        -brillo: int
+        -colorActual: string
+    }
+    class ClienteMqtt {
+        -broker: string
+        -topicoBase: string
+        +publicar(topic, payload) void
+        +suscribir(topic) void
+    }
 
     Usuario "1" --> "*" Dispositivo : vincula
     Usuario "1" --> "*" Habitacion : crea
@@ -240,6 +255,9 @@ classDiagram
     Escena "1" --> "*" ConfiguracionEscena : contiene
     ConfiguracionEscena "*" --> "1" Dispositivo : se aplica a
     Animacion "1" --> "*" Frame : compone
+    Dispositivo "1" --> "1" EstadoDispositivo : reporta
+    Dispositivo "*" --> "1" ClienteMqtt : publica por
+    ClienteMqtt "1" --> "*" Dispositivo : recibe estado de
 ```
 
 ---

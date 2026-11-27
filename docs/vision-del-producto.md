@@ -2,7 +2,7 @@
 
 **Autor:** Jesus Cendejas
 
-**Fecha de la última versión:** 2026-09-1 
+**Fecha de la última versión:** 2026-09-01 
 
 **Repositorio:** Alice-IA/airplay-moon-speaker
 
@@ -88,7 +88,7 @@ La arquitectura tiene tres componentes:
 
 ## 5. Modelo de desarrollo
 
-**Recomendado:** Scrum con sprints de 1-2 semanas.
+**Elegido:** iterativo e incremental — Scrum liviano, con sprints de 1-2 semanas.
 
 **Por qué encaja:**
 - Un solo desarrollador: la ceremonia pesada sobra, pero las iteraciones cortas con demo contra hardware real no.
@@ -104,7 +104,7 @@ La arquitectura tiene tres componentes:
 
 **Alternativa descartada 1:** Cascada. Exige requisitos cerrados al inicio, y en un proyecto que depende de hardware real los requisitos cambian en la primera prueba.
 
-**Alternativa descartada 2:** Modelo V. La carga documental no es demaciada para un solo desarrollador y un sistema sin requisitos de seguridad críticos.
+**Alternativa descartada 2:** Modelo V. La carga documental es desproporcionada para un solo desarrollador y un sistema sin requisitos de seguridad críticos.
 
 ---
 
